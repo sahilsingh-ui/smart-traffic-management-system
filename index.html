@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Traffic Management System | City Command Center</title>
+  <meta name="description" content="Mission-critical control system dashboard for urban traffic optimization, signal preemption, and real-time flow simulation.">
+  <!-- Google Fonts: Plus Jakarta Sans for premium typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Style Sheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js for real-time visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="main-header">
+      <div class="header-branding">
+        <div class="logo-container">
+          <svg class="traffic-logo" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="2" width="14" height="20" rx="7" ry="7"></rect>
+            <circle cx="12" cy="7" r="2" fill="var(--color-critical)"></circle>
+            <circle cx="12" cy="12" r="2" fill="var(--color-warning)"></circle>
+            <circle cx="12" cy="17" r="2" fill="var(--color-success)"></circle>
+          </svg>
+          <div class="pulse-indicator live-pulse"></div>
+        </div>
+        <div class="header-titles">
+          <h1>Smart Traffic Management System</h1>
+          <p class="subtitle">Metropolitan Operations Command Center</p>
+        </div>
+      </div>
+      
+      <div class="header-metadata">
+        <div class="meta-item">
+          <span class="meta-label">SYSTEM STATUS</span>
+          <span class="status-badge" id="system-status-badge">
+            <span class="badge-dot"></span>
+            <span class="badge-text">SYSTEM ONLINE</span>
+          </span>
+        </div>
+        <div class="meta-item border-left">
+          <span class="meta-label">LAST UPDATED</span>
+          <span class="meta-value font-mono" id="clock-timestamp">16:11:51</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Grid Dashboard -->
+    <main class="dashboard-grid">
+      
+      <!-- Row 1: KPI Metrics -->
+      <section class="kpi-container" aria-label="Key Performance Indicators">
+        <!-- Metric 1: Traffic Health Score -->
+        <div class="kpi-card" id="kpi-health">
+          <div class="kpi-header">
+            <span class="kpi-title">Traffic Health Score</span>
+            <i data-lucide="activity" class="kpi-icon text-primary"></i>
+          </div>
+          <div class="kpi-body">
+            <div class="health-radial-container">
+              <svg class="radial-gauge" viewBox="0 0 36 36">
+                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                <path class="circle" id="health-gauge-value" stroke-dasharray="88, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              </svg>
+              <div class="radial-label">
+                <span class="radial-number" id="health-value">88</span>
+                <span class="radial-unit">/100</span>
+              </div>
+            </div>
+            <div class="kpi-trend">
+              <span class="trend-indicator success">
+                <i data-lucide="trending-up"></i> +2.4%
+              </span>
+              <span class="trend-period">vs last hour</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 2: Congestion Level -->
+        <div class="kpi-card" id="kpi-congestion">
+          <div class="kpi-header">
+            <span class="kpi-title">Congestion Level</span>
+            <i data-lucide="bar-chart-2" class="kpi-icon text-warning"></i>
+          </div>
+          <div class="kpi-body">
+            <div class="metric-value-wrapper">
+              <span class="metric-number" id="congestion-value">38%</span>
+              <span class="metric-status status-success" id="congestion-status">Normal Flow</span>
+            </div>
+            <div class="progress-bar-container">
+              <div class="progress-bar-fill" id="congestion-progress" style="width: 38%"></div>
+            </div>
+            <div class="kpi-trend">
+              <span class="trend-indicator success">
+                <i data-lucide="trending-down"></i> -5.1%
+              </span>
+              <span class="trend-period">vs last hour</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 3: Total Vehicles -->
+        <div class="kpi-card" id="kpi-vehicles">
+          <div class="kpi-header">
+            <span class="kpi-title">Total Vehicles</span>
+            <i data-lucide="car" class="kpi-icon text-primary"></i>
+          </div>
+          <div class="kpi-body">
+            <div class="metric-value-wrapper">
+              <span class="metric-number font-mono" id="total-vehicles-value">1,420</span>
+              <span class="metric-unit">Active</span>
+            </div>
+            <div class="kpi-sparkline-container">
+              <canvas id="vehicles-sparkline"></canvas>
+            </div>
+            <div class="kpi-trend">
+              <span class="trend-indicator warning">
+                <i data-lucide="trending-up"></i> +12.3%
+              </span>
+              <span class="trend-period">vs avg capacity</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric 4: Busiest Road -->
+        <div class="kpi-card" id="kpi-busiest">
+          <div class="kpi-header">
+            <span class="kpi-title">Busiest Road</span>
+            <i data-lucide="alert-triangle" class="kpi-icon text-danger"></i>
+          </div>
+          <div class="kpi-body">
+            <div class="metric-value-wrapper">
+              <span class="metric-road-name" id="busiest-road-name">North Road</span>
+              <span class="metric-status status-danger" id="busiest-road-load">85% Cap.</span>
+            </div>
+            <div class="road-capacity-mini-bar">
+              <div class="mini-bar-fill fill-danger" id="busiest-road-fill" style="width: 85%"></div>
+            </div>
+            <div class="kpi-trend">
+              <span class="trend-text text-danger">Heavy bottleneck detected</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 1: Simulation Controls & Road Inputs -->
+      <section class="panel-card" id="panel-inputs" aria-labelledby="inputs-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="sliders" class="panel-icon text-primary"></i>
+            <h2 id="inputs-title">Traffic Input Panel</h2>
+          </div>
+          <span class="panel-tag">Interactive Controls</span>
+        </div>
+        <div class="panel-content">
+          <p class="panel-desc">Adjust the traffic volume (cars/min) below to simulate different rush hour conditions and watch the command center recalculate flow optimization in real-time.</p>
+          
+          <div class="inputs-grid">
+            <!-- North Road Slider -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span class="road-label"><span class="compass-dir dir-north">N</span> North Road</span>
+                <span class="road-val-display"><strong id="val-north" class="font-mono">45</strong> <span class="unit">c/m</span></span>
+              </div>
+              <input type="range" id="input-north" min="10" max="100" value="45" class="custom-slider">
+              <div class="slider-ticks">
+                <span>Light</span>
+                <span>Normal</span>
+                <span>Heavy</span>
+              </div>
+            </div>
+
+            <!-- South Road Slider -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span class="road-label"><span class="compass-dir dir-south">S</span> South Road</span>
+                <span class="road-val-display"><strong id="val-south" class="font-mono">35</strong> <span class="unit">c/m</span></span>
+              </div>
+              <input type="range" id="input-south" min="10" max="100" value="35" class="custom-slider">
+              <div class="slider-ticks">
+                <span>Light</span>
+                <span>Normal</span>
+                <span>Heavy</span>
+              </div>
+            </div>
+
+            <!-- East Road Slider -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span class="road-label"><span class="compass-dir dir-east">E</span> East Road</span>
+                <span class="road-val-display"><strong id="val-east" class="font-mono">25</strong> <span class="unit">c/m</span></span>
+              </div>
+              <input type="range" id="input-east" min="10" max="100" value="25" class="custom-slider">
+              <div class="slider-ticks">
+                <span>Light</span>
+                <span>Normal</span>
+                <span>Heavy</span>
+              </div>
+            </div>
+
+            <!-- West Road Slider -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <span class="road-label"><span class="compass-dir dir-west">W</span> West Road</span>
+                <span class="road-val-display"><strong id="val-west" class="font-mono">30</strong> <span class="unit">c/m</span></span>
+              </div>
+              <input type="range" id="input-west" min="10" max="100" value="30" class="custom-slider">
+              <div class="slider-ticks">
+                <span>Light</span>
+                <span>Normal</span>
+                <span>Heavy</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Centerpiece: Live Intersection & Simulation -->
+      <section class="panel-card" id="panel-simulation" aria-labelledby="simulation-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="eye" class="panel-icon text-primary"></i>
+            <h2 id="simulation-title">Intersection Live Stream</h2>
+          </div>
+          <div class="simulation-status">
+            <span class="pulse-indicator success"></span>
+            <span class="sim-speed font-mono">60 FPS</span>
+          </div>
+        </div>
+        <div class="panel-content simulation-container">
+          <!-- Live Interactive Map Area -->
+          <div class="intersection-map-wrapper">
+            
+            <div class="intersection-map" id="map-container">
+              <!-- North & South Roads -->
+              <div class="road-vertical"></div>
+              <!-- East & West Roads -->
+              <div class="road-horizontal"></div>
+              
+              <!-- Lane dividers -->
+              <div class="divider-v-upper"></div>
+              <div class="divider-v-lower"></div>
+              <div class="divider-h-left"></div>
+              <div class="divider-h-right"></div>
+              
+              <!-- Crosswalks -->
+              <div class="crosswalk crosswalk-north"></div>
+              <div class="crosswalk crosswalk-south"></div>
+              <div class="crosswalk crosswalk-east"></div>
+              <div class="crosswalk crosswalk-west"></div>
+              
+              <!-- Center Junction -->
+              <div class="center-junction"></div>
+
+              <!-- Traffic Lights Elements -->
+              <div class="light-fixture light-north" id="light-box-north">
+                <div class="signal-dot red active"></div>
+                <div class="signal-dot yellow"></div>
+                <div class="signal-dot green"></div>
+              </div>
+              <div class="light-fixture light-south" id="light-box-south">
+                <div class="signal-dot red active"></div>
+                <div class="signal-dot yellow"></div>
+                <div class="signal-dot green"></div>
+              </div>
+              <div class="light-fixture light-east" id="light-box-east">
+                <div class="signal-dot red active"></div>
+                <div class="signal-dot yellow"></div>
+                <div class="signal-dot green"></div>
+              </div>
+              <div class="light-fixture light-west" id="light-box-west">
+                <div class="signal-dot red active"></div>
+                <div class="signal-dot yellow"></div>
+                <div class="signal-dot green"></div>
+              </div>
+
+              <!-- Road Label HUD Elements -->
+              <div class="hud-label hud-north">N. ROAD</div>
+              <div class="hud-label hud-south">S. ROAD</div>
+              <div class="hud-label hud-east">E. ROAD</div>
+              <div class="hud-label hud-west">W. ROAD</div>
+
+              <!-- Queue Count HUDs -->
+              <div class="hud-queue hud-q-north font-mono" id="q-north">Q: 0</div>
+              <div class="hud-queue hud-q-south font-mono" id="q-south">Q: 0</div>
+              <div class="hud-queue hud-q-east font-mono" id="q-east">Q: 0</div>
+              <div class="hud-queue hud-q-west font-mono" id="q-west">Q: 0</div>
+
+              <!-- Vehicles canvas/container for JS injection -->
+              <div class="car-layer" id="car-layer"></div>
+            </div>
+            
+            <!-- Map overlay elements (Grid overlay design for technical/operational feel) -->
+            <div class="map-grid-overlay"></div>
+            <div class="compass-rose">
+              <svg viewBox="0 0 100 100" width="40" height="40">
+                <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(37,99,235,0.15)" stroke-width="1.5"></circle>
+                <line x1="50" y1="10" x2="50" y2="90" stroke="rgba(37,99,235,0.2)" stroke-width="1"></line>
+                <line x1="10" y1="50" x2="90" y2="50" stroke="rgba(37,99,235,0.2)" stroke-width="1"></line>
+                <polygon points="50,15 54,32 50,30 46,32" fill="var(--color-primary)"></polygon>
+                <text x="50" y="8" font-size="9" text-anchor="middle" font-weight="700" fill="var(--color-text)">N</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 2: Signal Optimization -->
+      <section class="panel-card" id="panel-optimization" aria-labelledby="opt-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="cpu" class="panel-icon text-success"></i>
+            <h2 id="opt-title">Signal Optimization Panel</h2>
+          </div>
+          <span class="panel-tag bg-success">AI Recommended</span>
+        </div>
+        <div class="panel-content">
+          <div class="priority-alert-box" id="priority-alert">
+            <i data-lucide="shield-alert" class="alert-icon text-warning"></i>
+            <div class="alert-content">
+              <span class="alert-title">Priority Phase Allocated</span>
+              <p class="alert-text">System adjusted phase structure. <strong id="priority-road-alert-name">North Road</strong> currently prioritised due to bottlenecking.</p>
+            </div>
+          </div>
+
+          <!-- Recommended Green Times UI -->
+          <div class="green-times-list">
+            <h3 class="sub-section-title">Recommended Green Times</h3>
+            <div class="green-time-grid">
+              <div class="time-card" id="time-card-north">
+                <span class="time-label"><span class="compass-dir dir-north">N</span> North</span>
+                <span class="time-value font-mono" id="time-val-north">45s</span>
+                <div class="time-bar"><div class="time-bar-fill" id="bar-val-north" style="width: 45%"></div></div>
+              </div>
+              <div class="time-card" id="time-card-south">
+                <span class="time-label"><span class="compass-dir dir-south">S</span> South</span>
+                <span class="time-value font-mono" id="time-val-south">35s</span>
+                <div class="time-bar"><div class="time-bar-fill" id="bar-val-south" style="width: 35%"></div></div>
+              </div>
+              <div class="time-card" id="time-card-east">
+                <span class="time-label"><span class="compass-dir dir-east">E</span> East</span>
+                <span class="time-value font-mono" id="time-val-east">25s</span>
+                <div class="time-bar"><div class="time-bar-fill" id="bar-val-east" style="width: 25%"></div></div>
+              </div>
+              <div class="time-card" id="time-card-west">
+                <span class="time-label"><span class="compass-dir dir-west">W</span> West</span>
+                <span class="time-value font-mono" id="time-val-west">30s</span>
+                <div class="time-bar"><div class="time-bar-fill" id="bar-val-west" style="width: 30%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Traffic Distribution Chart -->
+          <div class="distribution-chart-container">
+            <h3 class="sub-section-title">Traffic load distribution</h3>
+            <div class="chart-wrapper">
+              <canvas id="distribution-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 3: Route Recommendations -->
+      <section class="panel-card" id="panel-routes" aria-labelledby="routes-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="navigation" class="panel-icon text-primary"></i>
+            <h2 id="routes-title">Route Recommendation Panel</h2>
+          </div>
+          <span class="panel-tag">Live Guidance</span>
+        </div>
+        <div class="panel-content">
+          <div class="routing-cards">
+            
+            <div class="route-card-item">
+              <div class="route-icon-box">
+                <i data-lucide="shuffle" class="text-success"></i>
+              </div>
+              <div class="route-details">
+                <span class="route-header-label">LEAST CONGESTED ROUTE</span>
+                <span class="route-path-title" id="least-congested-route">East Bypass Express</span>
+                <p class="route-path-desc">Recommended for light regional transit. Average speed: <strong>48 km/h</strong>.</p>
+              </div>
+              <span class="route-time-saving text-success" id="least-congested-time">Normal Flow</span>
+            </div>
+
+            <div class="route-card-item warning-border">
+              <div class="route-icon-box warning-bg">
+                <i data-lucide="git-branch" class="text-warning"></i>
+              </div>
+              <div class="route-details">
+                <span class="route-header-label">SUGGESTED DIVERSION</span>
+                <span class="route-path-title" id="suggested-diversion">Divert Northbound to East Rd</span>
+                <p class="route-path-desc" id="suggested-diversion-desc">Redirect traffic before North bottleneck. Saves approx 8 mins transit time.</p>
+              </div>
+              <span class="route-action-badge warning" id="suggested-diversion-status">Active Advisory</span>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 4: Emergency Management Panel -->
+      <section class="panel-card" id="panel-emergency" aria-labelledby="emergency-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="shield-alert" class="panel-icon text-danger"></i>
+            <h2 id="emergency-title">Emergency Preemption Override</h2>
+          </div>
+          <span class="panel-tag bg-danger">Critical Control</span>
+        </div>
+        <div class="panel-content">
+          <p class="panel-desc text-danger-soft">Activating a preemption forces immediate green light cycles for incoming responders, safely holding civilian lanes and clearing congestion pathing.</p>
+          
+          <div class="emergency-override-grid">
+            <!-- Ambulance -->
+            <button class="emergency-btn btn-ambulance" id="btn-override-ambulance">
+              <div class="btn-inner">
+                <i data-lucide="ambulance" class="emergency-btn-icon"></i>
+                <div class="emergency-btn-text">
+                  <span class="btn-title">Ambulance Priority</span>
+                  <span class="btn-status" id="status-override-ambulance">STANDBY</span>
+                </div>
+              </div>
+              <div class="pulse-ring"></div>
+            </button>
+
+            <!-- Fire Truck -->
+            <button class="emergency-btn btn-fire" id="btn-override-fire">
+              <div class="btn-inner">
+                <i data-lucide="flame" class="emergency-btn-icon"></i>
+                <div class="emergency-btn-text">
+                  <span class="btn-title">Fire Truck Priority</span>
+                  <span class="btn-status" id="status-override-fire">STANDBY</span>
+                </div>
+              </div>
+              <div class="pulse-ring"></div>
+            </button>
+
+            <!-- Police -->
+            <button class="emergency-btn btn-police" id="btn-override-police">
+              <div class="btn-inner">
+                <i data-lucide="shield" class="emergency-btn-icon"></i>
+                <div class="emergency-btn-text">
+                  <span class="btn-title">Police Priority</span>
+                  <span class="btn-status" id="status-override-police">STANDBY</span>
+                </div>
+              </div>
+              <div class="pulse-ring"></div>
+            </button>
+          </div>
+
+          <!-- Alert active bar (Hidden by default, displayed when preemption active) -->
+          <div class="preemption-alert-banner" id="preemption-banner" style="display: none;">
+            <div class="banner-icon-container">
+              <i data-lucide="megaphone" class="banner-icon"></i>
+            </div>
+            <div class="banner-body">
+              <span class="banner-title">PREEMPTION ENFORCED</span>
+              <p class="banner-desc" id="preemption-banner-desc">Priority green wave locked for Ambulance path. Manual override active.</p>
+            </div>
+            <button class="banner-cancel-btn" id="btn-cancel-preemption">DEACTIVATE</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel 5: Historical Analytics -->
+      <section class="panel-card" id="panel-analytics" aria-labelledby="analytics-title">
+        <div class="panel-header">
+          <div class="panel-header-title">
+            <i data-lucide="line-chart" class="panel-icon text-primary"></i>
+            <h2 id="analytics-title">Congestion History & Forecast</h2>
+          </div>
+          <span class="panel-tag">Live Feed Analytics</span>
+        </div>
+        <div class="panel-content">
+          <div class="analytics-chart-container">
+            <canvas id="congestion-history-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    
+    <!-- Footer / Status Strip -->
+    <footer class="main-footer">
+      <div class="footer-left">
+        <span>&copy; 2026 Metropolitan Operations Control. Smart Traffic Management Core v5.4.1.</span>
+      </div>
+      <div class="footer-right">
+        <span class="system-heartbeat">
+          <span class="heart-pulse"></span>
+          Telemetry connection: Nominal (12ms latency)
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- App Logic script -->
+  <script src="app.js"></script>
+</body>
+</html>
